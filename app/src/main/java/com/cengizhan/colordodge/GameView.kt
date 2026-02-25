@@ -9,7 +9,8 @@ import android.view.SurfaceView
 import kotlin.math.max
 import kotlin.random.Random
 
-class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(context), SurfaceHolder.Callback {
+class GameView(context: Context, private val onGameOver: () -> Unit) :
+    SurfaceView(context), SurfaceHolder.Callback {
 
     private var gameThread: GameThread? = null
     private val blocks = mutableListOf<Block>()
@@ -32,7 +33,15 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
     private var score = 0
     private var isGameOver = false
 
-    private val colors = listOf(Color.RED, Color.BLUE, Color.GREEN, Color.YELLOW, Color.CYAN, Color.MAGENTA)
+    private val colors = listOf(
+        Color.RED,
+        Color.BLUE,
+        Color.GREEN,
+        Color.YELLOW,
+        Color.CYAN,
+        Color.MAGENTA
+    )
+
     private var lastColorChange = startTime
     private val colorChangeInterval = 15000L
 
@@ -129,9 +138,12 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.action) {
-            MotionEvent.ACTION_DOWN -> if (isGameOver) {
-                // Reklamdan sonra sıfırlanacak, burada bir şey yapma
+            MotionEvent.ACTION_DOWN -> {
+                if (isGameOver) {
+                    // Game over'da dokunmayı MainActivity'deki dialog yönetiyor
+                }
             }
+
             MotionEvent.ACTION_MOVE -> if (!isGameOver) {
                 playerX = event.x.coerceIn(playerRadius, screenWidth - playerRadius)
             }
@@ -148,11 +160,13 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
         val currentTime = System.currentTimeMillis()
         score = ((currentTime - startTime) / 1000).toInt()
 
+        // Blok üretme
         if (currentTime - lastBlockTime > blockInterval) {
             spawnBlock()
             lastBlockTime = currentTime
         }
 
+        // Oyuncu rengini belli aralıklarla değiştir
         if (currentTime - lastColorChange > colorChangeInterval) {
             changePlayerColor()
             lastColorChange = currentTime
@@ -175,13 +189,7 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
                 }
 
                 mediaPlayer?.pause()
-                // GameView.kt içinde
-                isGameOver = true
-                mediaPlayer?.pause()
-
-// Artık reklamı direkt çağırma, sadece MainActivity'e bildir
                 onGameOver.invoke()
-
                 return
             }
         }
@@ -190,17 +198,42 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
         if (currentTime - lastMusicChangeTime > musicChangeInterval) {
             currentTrackIndex = (currentTrackIndex + 1) % musicTracks.size
             startMusic()
-            lastMusicChangeTime = currentTime
+            lastMusicChangeTime = System.currentTimeMillis()
         }
 
-        blockSpeed = 8f + score * 0.3f
-        blockInterval = max(250L, 1000L - score * 40)
+        // 🔥 Hız artışı (gitgide zorlaştır)
+        blockSpeed = 10f + score * 0.4f
+        blockInterval = max(300L, 900L - score * 30)
     }
 
     private fun spawnBlock() {
-        val size = 120f
-        val x = Random.nextFloat() * (screenWidth - size)
-        val color = colors.random()
+        val size = 100f // Biraz daha küçük blok
+
+        var x: Float
+        var color: Int
+        var tries = 0
+
+        while (true) {
+            x = Random.nextFloat() * (screenWidth - size)
+            color = colors.random()
+
+            // Oyuncunun yatay yolunu tamamen kapatmasın diye basit kontrol
+            val playerLeft = playerX - playerRadius * 1.2f
+            val playerRight = playerX + playerRadius * 1.2f
+            val blockLeft = x
+            val blockRight = x + size
+
+            val coversPlayerLane = blockRight > playerLeft && blockLeft < playerRight
+
+            // Eğer tam oyuncunun yolunu kapatıyorsa ve renk uyumsuzsa, yeniden dene
+            if (coversPlayerLane && color != playerColor && tries < 10) {
+                tries++
+                continue
+            }
+
+            break
+        }
+
         blocks.add(Block(x, -size, size, size, color))
     }
 
@@ -209,17 +242,22 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
         playerPaint.color = playerColor or 0xFF000000.toInt()
     }
 
+    // 🎯 DAİRE – DİKDÖRTGEN çarpışması (daha adil)
     private fun checkCollision(block: Block): Boolean {
+        // Aynı renge çarparsa free-pass
         if (block.color == playerColor) return false
 
-        val playerRect = RectF(
-            playerX - playerRadius,
-            playerY - playerRadius,
-            playerX + playerRadius,
-            playerY + playerRadius
-        )
+        val rect = block.getRect()
 
-        return RectF.intersects(playerRect, block.getRect())
+        // Dairenin merkezi (playerX, playerY)
+        val closestX = playerX.coerceIn(rect.left, rect.right)
+        val closestY = playerY.coerceIn(rect.top, rect.bottom)
+
+        val dx = playerX - closestX
+        val dy = playerY - closestY
+        val distanceSquared = dx * dx + dy * dy
+
+        return distanceSquared < (playerRadius * playerRadius)
     }
 
     fun drawGame(canvas: Canvas) {
@@ -227,13 +265,24 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
 
         blocks.forEach { it.draw(canvas) }
         canvas.drawCircle(playerX, playerY, playerRadius, playerPaint)
+
         canvas.drawText("Score: $score", 50f, 100f, scorePaint)
         canvas.drawText("Color: ${colorToText(playerColor)}", 50f, 180f, scorePaint)
         canvas.drawText("High Score: $highScore", 50f, 260f, scorePaint)
 
         if (isGameOver) {
-            canvas.drawText("GAME OVER", screenWidth / 2f, screenHeight / 2f, gameOverPaint)
-            canvas.drawText("Tap to restart", screenWidth / 2f, screenHeight / 2f + 150f, restartPaint)
+            canvas.drawText(
+                "GAME OVER",
+                screenWidth / 2f,
+                screenHeight / 2f,
+                gameOverPaint
+            )
+            canvas.drawText(
+                "Tap to restart",
+                screenWidth / 2f,
+                screenHeight / 2f + 150f,
+                restartPaint
+            )
         }
     }
 
@@ -256,6 +305,8 @@ class GameView(context: Context, val onGameOver: () -> Unit) : SurfaceView(conte
 
     fun resumeGame() {
         gameThread?.setPaused(false)
-        mediaPlayer?.start()
+        if (!isGameOver) {
+            mediaPlayer?.start()
+        }
     }
 }

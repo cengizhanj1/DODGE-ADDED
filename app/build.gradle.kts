@@ -11,9 +11,10 @@ android {
         applicationId = "com.cengizhan.colordodge"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.2"
 
+        // Sürüm bilgileri
+        versionCode = 12
+        versionName = "1.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -27,6 +28,11 @@ android {
             )
         }
     }
+
+    // İstersen buildConfig satırını bırakabilirsin, ama artık kullanmıyoruz
+    // buildFeatures {
+    //     buildConfig = true
+    // }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -48,6 +54,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
-    implementation("com.google.android.gms:play-services-ads:22.6.0")
 
+    // Zorunlu güncelleme (In-App Update) için
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 }

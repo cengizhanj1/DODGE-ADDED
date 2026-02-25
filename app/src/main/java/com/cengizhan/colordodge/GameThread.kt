@@ -1,10 +1,13 @@
-// GameThread.kt
 package com.cengizhan.colordodge
 
 import android.graphics.Canvas
 import android.view.SurfaceHolder
 
-class GameThread(private val holder: SurfaceHolder, private val gameView: GameView) : Thread() {
+class GameThread(
+    private val holder: SurfaceHolder,
+    private val gameView: GameView
+) : Thread() {
+
     var running = false
     private var paused = false
 
@@ -32,8 +35,7 @@ class GameThread(private val holder: SurfaceHolder, private val gameView: GameVi
                 }
             }
 
-            sleep(16)
+            sleep(16) // ~60 FPS
         }
     }
 }
-

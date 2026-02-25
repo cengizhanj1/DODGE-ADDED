@@ -9,13 +9,12 @@ class Block(
     var y: Float,
     val width: Float,
     val height: Float,
-    val blockColor: Int // 🔄 Renk ismini değiştirdik!
+    val blockColor: Int
 ) {
     private val fillPaint = Paint().apply {
         style = Paint.Style.FILL
         isAntiAlias = true
 
-        // Renk bileşenlerini doğru ayır
         val r = (blockColor ushr 16) and 0xFF
         val g = (blockColor ushr 8) and 0xFF
         val b = blockColor and 0xFF
@@ -46,6 +45,6 @@ class Block(
         return RectF(x, y, x + width, y + height)
     }
 
-    // Eğer başka yerde kullanıyorsan:
-    val color get() = blockColor
+    val color: Int
+        get() = blockColor
 }

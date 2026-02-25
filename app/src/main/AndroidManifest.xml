@@ -3,9 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.cengizhan.colordodge">
 
-    <!--  Gerekli izinler -->
+    <!-- İstersen bunlar kalabilir, sorun yok -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+
 
     <application
         android:allowBackup="true"
@@ -18,12 +20,8 @@
         android:theme="@style/Theme.ColorDodge"
         tools:targetApi="31">
 
-        <!-- ✅ AdMob App ID (gerçek) -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3461989087393755~9294757235" />
+        <!-- Artık AdMob APP ID YOK -->
 
-        <!-- ✅ Ana menü (ilk açılacak) -->
         <activity
             android:name=".MenuActivity"
             android:exported="true">
@@ -33,7 +31,6 @@
             </intent-filter>
         </activity>
 
-        <!-- ✅ Oyun ekranı -->
         <activity
             android:name=".MainActivity"
             android:exported="true" />
