@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+.jdk21/
+.claude/
+.idea/
+app/release/
+*.jks
+*.pem
+playstorekey

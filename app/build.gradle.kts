@@ -5,16 +5,16 @@ plugins {
 
 android {
     namespace = "com.cengizhan.colordodge"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.cengizhan.colordodge"
-        minSdk = 24
-        targetSdk = 35
 
-        // Sürüm bilgileri
-        versionCode = 12
-        versionName = "1.8"
+        minSdk = 24
+        targetSdk = 36
+
+        versionCode = 13
+        versionName = "1.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -22,17 +22,13 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
     }
-
-    // İstersen buildConfig satırını bırakabilirsin, ama artık kullanmıyoruz
-    // buildFeatures {
-    //     buildConfig = true
-    // }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -55,6 +51,6 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 
-    // Zorunlu güncelleme (In-App Update) için
+    // In-App Update
     implementation("com.google.android.play:app-update-ktx:2.1.0")
 }

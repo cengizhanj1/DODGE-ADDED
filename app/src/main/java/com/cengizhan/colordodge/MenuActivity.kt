@@ -64,10 +64,10 @@ class MenuActivity : AppCompatActivity() {
     }
 
     /**
-     * Normal oyuna başlama
+     * Mod Seçim ekranına geçiş
      */
     private fun startGameNormally() {
-        val intent = Intent(this, MainActivity::class.java)
+        val intent = Intent(this, ModeSelectActivity::class.java)
         startActivity(intent)
         finish()
     }

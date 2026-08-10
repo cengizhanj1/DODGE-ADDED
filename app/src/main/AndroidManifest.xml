@@ -35,5 +35,13 @@
             android:name=".MainActivity"
             android:exported="true" />
 
+        <activity
+            android:name=".ModeSelectActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LevelSelectActivity"
+            android:exported="false" />
+
     </application>
 </manifest>
